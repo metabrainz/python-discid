@@ -1,6 +1,0 @@
-include README.rst CHANGES.rst COPYING COPYING.LESSER
-include test_discid.py examples.py
-recursive-include doc *.rst
-include doc/conf.py doc/Makefile
-recursive-include doc/_static *.css
-include MANIFEST.in

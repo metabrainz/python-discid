@@ -5,7 +5,7 @@ description = "Python binding of Libdiscid"
 readme = "README.rst"
 requires-python = ">=3.10"
 license = "LGPL-3.0-or-later"
-license-files = ["COPYING.LESSER"]
+license-files = ["COPYING", "COPYING.LESSER"]
 authors = [
   { name = "Johannes Dewender", email = "brainz@JonnyJD.net" },
   { name = "Philipp Wolfer", email = "ph.wolfer@gmail.com" },
@@ -41,8 +41,8 @@ docs = [
 test = ["pytest"]
 
 [build-system]
-requires = ["setuptools>=77.0.3"]
-build-backend = "setuptools.build_meta"
+requires = ["uv_build>=0.13.10,<0.14"]
+build-backend = "uv_build"
 
 [tool.ruff]
 src = ["discid"]
@@ -50,5 +50,14 @@ src = ["discid"]
 [tool.ruff.lint]
 select = ["E", "F", "B", "I", "UP", "RUF", "PYI", "PERF"]
 
-[tool.setuptools.package-data]
-discid = ["py.typed"]
+[tool.uv.build-backend]
+module-root = ""
+source-include = [
+  "CHANGES.rst",
+  "doc/*.rst",
+  "doc/Makefile",
+  "doc/_static/*.css",
+  "doc/conf.py",
+  "examples.py",
+  "test_discid.py",
+]
