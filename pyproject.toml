@@ -1,19 +1,15 @@
-[build-system]
-requires = ["setuptools>=77.0.3"]
-build-backend = "setuptools.build_meta"
-
 [project]
 name = "discid"
 version = "1.4.2"
 description = "Python binding of Libdiscid"
-authors = [
-  {name = "Johannes Dewender", email = "brainz@JonnyJD.net"},
-  {name = "Philipp Wolfer", email = "ph.wolfer@gmail.com"},
-]
-requires-python = ">=3.10"
 readme = "README.rst"
+requires-python = ">=3.10"
 license = "LGPL-3.0-or-later"
 license-files = ["COPYING.LESSER"]
+authors = [
+  { name = "Johannes Dewender", email = "brainz@JonnyJD.net" },
+  { name = "Philipp Wolfer", email = "ph.wolfer@gmail.com" },
+]
 classifiers = [
   "Development Status :: 5 - Production/Stable",
   "Intended Audience :: Developers",
@@ -26,29 +22,33 @@ classifiers = [
 ]
 
 [project.urls]
-Documentation = "https://python-discid.readthedocs.org/"
-Repository = "https://github.com/metabrainz/python-discid"
-Issues = "https://github.com/metabrainz/python-discid/issues"
 Changelog = "https://python-discid.readthedocs.io/en/stable/CHANGES.html"
+Documentation = "https://python-discid.readthedocs.org/"
 Funding = "https://metabrainz.org/donate"
+Issues = "https://github.com/metabrainz/python-discid/issues"
+Repository = "https://github.com/metabrainz/python-discid"
 
 [dependency-groups]
-test = ["pytest"]
+dev = [
+  "pre-commit>=4.5.1",
+  "ruff>=0.14.13",
+]
 docs = [
   "Sphinx>=8.1.3",
   "sphinx-autodoc-typehints>=3.0.1",
   "sphinx-rtd-theme>=3.0.2",
 ]
-dev = [
-    "pre-commit>=4.5.1",
-    "ruff>=0.14.13",
-]
+test = ["pytest"]
 
-[tool.setuptools.package-data]
-discid = ["py.typed"]
+[build-system]
+requires = ["setuptools>=77.0.3"]
+build-backend = "setuptools.build_meta"
 
 [tool.ruff]
-src=["discid"]
+src = ["discid"]
 
 [tool.ruff.lint]
 select = ["E", "F", "B", "I", "UP", "RUF", "PYI", "PERF"]
+
+[tool.setuptools.package-data]
+discid = ["py.typed"]
