@@ -41,19 +41,14 @@ docs = [
 test = ["pytest"]
 
 [build-system]
-requires = ["uv_build>=0.13.10,<0.14"]
-build-backend = "uv_build"
+requires = ["hatchling>=1.26,<2.0"]
+build-backend = "hatchling.build"
 
-[tool.ruff]
-src = ["discid"]
-
-[tool.ruff.lint]
-select = ["E", "F", "B", "I", "UP", "RUF", "PYI", "PERF"]
-
-[tool.uv.build-backend]
-module-root = ""
-source-include = [
+[tool.hatch.build.targets.sdist]
+include = [
   "CHANGES.rst",
+  "discid/*.py",
+  "discid/py.typed",
   "doc/*.rst",
   "doc/Makefile",
   "doc/_static/*.css",
@@ -61,3 +56,9 @@ source-include = [
   "examples.py",
   "test_discid.py",
 ]
+
+[tool.ruff]
+src = ["discid"]
+
+[tool.ruff.lint]
+select = ["E", "F", "B", "I", "UP", "RUF", "PYI", "PERF"]
