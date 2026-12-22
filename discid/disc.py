@@ -89,15 +89,11 @@ def put(
 class DiscError(IOError):
     """:func:`read` will raise this exception when an error occurred."""
 
-    pass
-
 
 class TOCError(Exception):
     """:func:`put` will raise this exception when illegal parameters
     are provided.
     """
-
-    pass
 
 
 class Disc:
@@ -433,7 +429,6 @@ class Disc:
         traceback: TracebackType | None,
     ) -> bool | None:
         """deprecated :keyword:`with` usage"""
-        pass
 
     def __del__(self):
         self._free()

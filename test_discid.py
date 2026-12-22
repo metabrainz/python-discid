@@ -247,10 +247,7 @@ class TestDisc(unittest.TestCase):
             test_disc.offsets,
         )
         submission_url = disc.submission_url
-        self.assertTrue(
-            submission_url.startswith("http://")
-            or submission_url.startswith("https://")
-        )
+        self.assertTrue(submission_url.startswith(("http://", "https://")))
         encoded_toc = test_disc.toc_string.replace(" ", "+")
         track_count = len(test_disc.offsets)
         self.assertEqual(
