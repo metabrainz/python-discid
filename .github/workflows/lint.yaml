@@ -13,11 +13,11 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: Ruff lint
-        uses: astral-sh/ruff-action@v4.0.0
+        uses: astral-sh/ruff-action@v4.1.0
         with:
           args: "check --output-format=github"
       - name: Ruff format check
-        uses: astral-sh/ruff-action@v4.0.0
+        uses: astral-sh/ruff-action@v4.1.0
         with:
           args: "format --diff"
 
@@ -26,9 +26,9 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: Install uv
-        uses: astral-sh/setup-uv@v10.4.0
+        uses: astral-sh/setup-uv@v10.4.2
         with:
-          python-version: "3.10"
+          python-version: '3.10'
       - name: Install ty
         run: |
           uv sync --group test
