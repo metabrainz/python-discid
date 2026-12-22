@@ -8,7 +8,6 @@ import math
 import os
 from collections.abc import Sequence
 from dataclasses import dataclass
-from unittest.mock import patch
 
 import discid
 import discid.util
@@ -197,7 +196,6 @@ class TestModule:
         ],
     )
     def test_put_fail(self, first, last, sectors, offsets):
-        # not enough offsets
         with pytest.raises(discid.TOCError):
             discid.put(first, last, sectors, offsets)
 
@@ -263,7 +261,7 @@ class TestDisc:
         )
         assert submission_url.split("://")[1] == expected_url
 
-    def test_submission_url_replacement(self):
+    def test_submission_url_replacement(self, monkeypatch: pytest.MonkeyPatch):
         """Test submission_url returns modern URL for older libdiscid."""
         test_disc = test_discs[0]
         disc = discid.put(
@@ -272,14 +270,14 @@ class TestDisc:
             test_disc.sectors,
             test_disc.offsets,
         )
-        with patch.object(
+        monkeypatch.setattr(
             disc,
             "_get_submission_url",
             lambda: "http://mm.musicbrainz.org/bare/cdlookup.html?id=foo",
-        ):
-            assert disc.submission_url == "http://musicbrainz.org/cdtoc/attach?id=foo"
+        )
+        assert disc.submission_url == "http://musicbrainz.org/cdtoc/attach?id=foo"
 
-    def test_toc_string_fallback(self):
+    def test_toc_string_fallback(self, monkeypatch: pytest.MonkeyPatch):
         """Test toc_string fallback implementation for libdiscid < 0.6.0."""
         test_disc = test_discs[0]
         disc = discid.put(
@@ -288,9 +286,9 @@ class TestDisc:
             test_disc.sectors,
             test_disc.offsets,
         )
-        with patch.object(disc, "_get_toc_string", lambda: None):
-            toc_string = disc.toc_string
-            assert toc_string == test_disc.toc_string
+        monkeypatch.setattr(disc, "_get_toc_string", lambda: None)
+        toc_string = disc.toc_string
+        assert toc_string == test_disc.toc_string
 
 
 @pytest.mark.skipif(
