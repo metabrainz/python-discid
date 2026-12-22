@@ -233,6 +233,7 @@ class TestModule:
         assert disc.sectors == disc.tracks[-1].offset + disc.tracks[-1].sectors
         assert disc.seconds == math.floor(disc.sectors / 75.0 + 0.5)
         assert type(disc.seconds) is int
+        assert len(disc.tracks) == len(test_disc.offsets)
         for track in disc.tracks:
             assert track.seconds == math.floor(track.sectors / 75.0 + 0.5)
             assert type(track.seconds) is int
@@ -375,6 +376,7 @@ class TestRealDisc:
             sample_disc_data.offsets,
         )
         assert disc.mcn is None
+        assert len(disc.tracks) == len(sample_disc_data.offsets)
         for track in disc.tracks:
             assert track.isrc is None
 
