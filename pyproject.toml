@@ -61,4 +61,4 @@ include = [
 src = ["discid"]
 
 [tool.ruff.lint]
-select = ["E", "F", "B", "I", "UP", "RUF", "PYI", "PERF", "PIE"]
+select = ["E", "F", "B", "I", "UP", "RUF", "PYI", "PERF", "PIE", "PT"]
