@@ -6,13 +6,13 @@
 
 import math
 import os
-import unittest
 from collections.abc import Sequence
 from dataclasses import dataclass
 from unittest.mock import patch
 
 import discid
 import discid.util
+import pytest
 
 
 @dataclass
@@ -113,82 +113,79 @@ test_discs = [
 ]
 
 
-class TestModulePrivate(unittest.TestCase):
+class TestModulePrivate:
     # lots of encoding tests
     # not part of the actual API, but used internally to handle both bytes and str
     def test_encode(self):
-        self.assertTrue(type(discid.util._encode("test")) is bytes)
-        self.assertEqual(discid.util._encode("test"), b"test")
-        self.assertEqual(discid.util._encode(b"test"), b"test")
-        with self.assertRaises(TypeError):
+        assert type(discid.util._encode("test")) is bytes
+        assert discid.util._encode("test") == b"test"
+        assert discid.util._encode(b"test") == b"test"
+        with pytest.raises(TypeError):
             discid.util._encode(42)  # type: ignore
 
     def test_decode(self):
-        self.assertTrue(type(discid.util._decode(b"test")) is str)
-        self.assertEqual(discid.util._decode(b"test"), "test")
-        self.assertEqual(discid.util._decode("test"), "test")
-        with self.assertRaises(TypeError):
+        assert type(discid.util._decode(b"test")) is str
+        assert discid.util._decode(b"test") == "test"
+        assert discid.util._decode("test") == "test"
+        with pytest.raises(TypeError):
             discid.util._encode(42)  # type: ignore
 
     def test_encoding(self):
         string = "test"
-        self.assertEqual(discid.util._decode(discid.util._encode(string)), string)
+        assert discid.util._decode(discid.util._encode(string)) == string
         bytestring = b"test"
-        self.assertEqual(
-            discid.util._encode(discid.util._decode(bytestring)), bytestring
-        )
+        assert discid.util._encode(discid.util._decode(bytestring)) == bytestring
 
     def test_sectors_to_seconds(self):
-        self.assertEqual(0, discid.util._sectors_to_seconds(0))
-        self.assertEqual(
-            1, discid.util._sectors_to_seconds(discid.util.SECTORS_PER_SECOND)
+        assert 0 == discid.util._sectors_to_seconds(0)
+        assert 1 == discid.util._sectors_to_seconds(discid.util.SECTORS_PER_SECOND)
+        assert 1 == discid.util._sectors_to_seconds(discid.util.SECTORS_PER_SECOND / 2)
+        assert 0 == discid.util._sectors_to_seconds(
+            discid.util.SECTORS_PER_SECOND / 2 - 0.1
         )
-        self.assertEqual(
-            1, discid.util._sectors_to_seconds(discid.util.SECTORS_PER_SECOND / 2)
-        )
-        self.assertEqual(
-            0,
-            discid.util._sectors_to_seconds((discid.util.SECTORS_PER_SECOND / 2) - 0.1),
-        )
-        self.assertIsInstance(discid.util._sectors_to_seconds(90.5), int)
+        assert isinstance(discid.util._sectors_to_seconds(90.5), int)
 
 
-class TestModule(unittest.TestCase):
+class TestModule:
     def test_version_string(self):
         version_string = discid.LIBDISCID_VERSION_STRING
-        self.assertTrue(version_string is not None, "No version string given")
+        assert version_string is not None, "No version string given"
 
     def test_default_device(self):
         device = discid.get_default_device()
-        self.assertTrue(device is not None, "No default device given")
+        assert device is not None, "No default device given"
 
     def test_features(self):
         features = discid.FEATURES
-        self.assertTrue(features is not None, "No feature list given")
+        assert features is not None, "No feature list given"
 
     def test_features_implemented(self):
         features = discid.FEATURES_IMPLEMENTED
-        self.assertTrue(features, "No feature list implemented")
+        assert features, "No feature list implemented"
 
     def test_invalid_device(self):
         device = "non_existing_device"
-        self.assertRaises(discid.DiscError, discid.read, device)
+        with pytest.raises(discid.DiscError):
+            discid.read(device)
 
     def test_device_encoding(self):
         device = b"non_existing_device".decode()
-        self.assertRaises(discid.DiscError, discid.read, device)
+        with pytest.raises(discid.DiscError):
+            discid.read(device)
         devicebytes = b"non_existing_device"
-        self.assertRaises(discid.DiscError, discid.read, devicebytes)
+        with pytest.raises(discid.DiscError):
+            discid.read(devicebytes)
 
     def test_put_fail(self):
         # not enough offsets
-        self.assertRaises(discid.TOCError, discid.put, 1, 2, 150, [150])
-        # too many offsets
-        self.assertRaises(discid.TOCError, discid.put, 1, 2, 1000, [150, 500, 750])
-        # total sectors / offset mismatch
-        self.assertRaises(discid.TOCError, discid.put, 1, 2, 150, [150, 500])
-        # too many tracks
-        self.assertRaises(discid.TOCError, discid.put, 98, 100, 2000, [150, 500, 750])
+        with pytest.raises(discid.TOCError):
+            discid.put(1, 2, 150, [150])
+        with pytest.raises(discid.TOCError):
+            discid.put(1, 2, 1000, [150, 500, 750])
+        with pytest.raises(discid.TOCError):
+            discid.put(1, 2, 150, [150, 500])
+        with pytest.raises(discid.TOCError):
+            discid.put(98, 100, 2000, [150, 500, 750])
 
     def test_put_success(self):
         for test_disc in test_discs:
@@ -198,25 +195,21 @@ class TestModule(unittest.TestCase):
                 test_disc.sectors,
                 test_disc.offsets,
             )
-            self.assertEqual(disc.id, test_disc.id)
-            self.assertEqual(disc.freedb_id, test_disc.freedb)
-            self.assertEqual(disc.first_track_num, test_disc.first)
-            self.assertEqual(disc.last_track_num, test_disc.last)
-            self.assertEqual(disc.pregap, test_disc.offsets[0])
-            self.assertEqual(disc.sectors, test_disc.sectors)
+            assert disc.id == test_disc.id
+            assert disc.freedb_id == test_disc.freedb
+            assert disc.first_track_num == test_disc.first
+            assert disc.last_track_num == test_disc.last
+            assert disc.pregap == test_disc.offsets[0]
+            assert disc.sectors == test_disc.sectors
             track_offsets = [track.offset for track in disc.tracks]
-            self.assertEqual(track_offsets, list(test_disc.offsets))
-            self.assertEqual(
-                disc.sectors, disc.tracks[-1].offset + disc.tracks[-1].sectors
-            )
-            self.assertEqual(disc.seconds, math.floor((disc.sectors / 75.0) + 0.5))
-            self.assertEqual(type(disc.seconds), int)
+            assert track_offsets == list(test_disc.offsets)
+            assert disc.sectors == disc.tracks[-1].offset + disc.tracks[-1].sectors
+            assert disc.seconds == math.floor(disc.sectors / 75.0 + 0.5)
+            assert type(disc.seconds) is int
             for track in disc.tracks:
-                self.assertEqual(
-                    track.seconds, math.floor((track.sectors / 75.0) + 0.5)
-                )
-                self.assertEqual(type(track.seconds), int)
-            self.assertEqual(disc.toc_string, test_disc.toc_string)
+                assert track.seconds == math.floor(track.sectors / 75.0 + 0.5)
+                assert type(track.seconds) is int
+            assert disc.toc_string == test_disc.toc_string
             cddb_query = [
                 disc.freedb_id,
                 disc.last_track_num,
@@ -224,19 +217,19 @@ class TestModule(unittest.TestCase):
                 disc.seconds,
             ]
             cddb_query_string = " ".join(map(str, cddb_query))
-            self.assertEqual(disc.cddb_query_string, cddb_query_string)
+            assert disc.cddb_query_string == cddb_query_string
 
 
-class TestDisc(unittest.TestCase):
+class TestDisc:
     def test_default_device(self):
         # Can't be empty, in contrast to the test in TestModule
         device = discid.get_default_device()
-        self.assertTrue(device, "No default device given")
+        assert device, "No default device given"
 
     def test_features(self):
         # Can't be empty, in contrast to the test in TestModule
         features = discid.FEATURES
-        self.assertTrue(features, "No feature list given")
+        assert features, "No feature list given"
 
     def test_submission_url(self):
         test_disc = test_discs[0]
@@ -247,13 +240,14 @@ class TestDisc(unittest.TestCase):
             test_disc.offsets,
         )
         submission_url = disc.submission_url
-        self.assertTrue(submission_url.startswith(("http://", "https://")))
+        assert submission_url.startswith(("http://", "https://"))
         encoded_toc = test_disc.toc_string.replace(" ", "+")
         track_count = len(test_disc.offsets)
-        self.assertEqual(
-            submission_url.split("://")[1],
-            f"musicbrainz.org/cdtoc/attach?id={test_disc.id}&tracks={track_count}&toc={encoded_toc}",
+        expected_url = (
+            f"musicbrainz.org/cdtoc/attach?id={test_disc.id}"
+            f"&tracks={track_count}&toc={encoded_toc}"
         )
+        assert submission_url.split("://")[1] == expected_url
 
     def test_submission_url_replacement(self):
         """Test submission_url returns modern URL for older libdiscid."""
@@ -269,9 +263,7 @@ class TestDisc(unittest.TestCase):
             "_get_submission_url",
             lambda: "http://mm.musicbrainz.org/bare/cdlookup.html?id=foo",
         ):
-            self.assertEqual(
-                disc.submission_url, "http://musicbrainz.org/cdtoc/attach?id=foo"
-            )
+            assert disc.submission_url == "http://musicbrainz.org/cdtoc/attach?id=foo"
 
     def test_toc_string_fallback(self):
         """Test toc_string fallback implementation for libdiscid < 0.6.0."""
@@ -284,40 +276,36 @@ class TestDisc(unittest.TestCase):
         )
         with patch.object(disc, "_get_toc_string", lambda: None):
             toc_string = disc.toc_string
-            self.assertEqual(toc_string, test_disc.toc_string)
+            assert toc_string == test_disc.toc_string
 
 
-@unittest.skipUnless(
-    os.environ.get("PYTHON_DISCID_TEST_DEVICE"),
-    "tests require physical CD drive with inserted disc",
+@pytest.mark.skipif(
+    not os.environ.get("PYTHON_DISCID_TEST_DEVICE"),
+    reason="tests require physical CD drive with inserted disc",
 )
-class TestRealDisc(unittest.TestCase):
+class TestRealDisc:
     """Test reading the disc currently in the drive"""
 
     def test_read_simple(self):
         disc = discid.read()  # read from default drive
-        self.assertEqual(len(disc.id), 28, "Invalid Disc ID")
-        self.assertEqual(len(disc.freedb_id), 8, "Invalid FreeDB Disc ID")
-        self.assertTrue(disc.submission_url, "Invalid submission url")
-        self.assertTrue(disc.toc_string, "Invalid toc string")
-        self.assertEqual(
-            disc.last_track_num, len(disc.tracks), "Wrong amount of tracks"
-        )
-        self.assertEqual(disc.sectors, disc.tracks[-1].offset + disc.tracks[-1].sectors)
-        self.assertEqual(disc.pregap, disc.tracks[0].offset)
+        assert len(disc.id) == 28, "Invalid Disc ID"
+        assert len(disc.freedb_id) == 8, "Invalid FreeDB Disc ID"
+        assert disc.submission_url, "Invalid submission url"
+        assert disc.toc_string, "Invalid toc string"
+        assert disc.last_track_num == len(disc.tracks), "Wrong amount of tracks"
+        assert disc.sectors == disc.tracks[-1].offset + disc.tracks[-1].sectors
+        assert disc.pregap == disc.tracks[0].offset
 
         for track in disc.tracks:
-            self.assertTrue(track.offset <= disc.sectors, "Invalid offset")
+            assert track.offset <= disc.sectors, "Invalid offset"
             if track.number > 1:
                 previous_offset = disc.tracks[track.number - 2].offset
-                self.assertTrue(
-                    track.offset >= previous_offset, "Invalid offset series"
-                )
+                assert track.offset >= previous_offset, "Invalid offset series"
 
         # additional features should be unset, not empty
-        self.assertTrue(disc.mcn is None)
+        assert disc.mcn is None
         for track in disc.tracks:
-            self.assertTrue(track.isrc is None)
+            assert track.isrc is None
 
         # check idempotence (use output again as input to put)
         disc_id = disc.id
@@ -332,41 +320,39 @@ class TestRealDisc(unittest.TestCase):
         cddb_query_string = disc.cddb_query_string
 
         disc = discid.put(first, last, sectors, track_offsets)
-        self.assertEqual(disc.id, disc_id, "different id after put")
-        self.assertEqual(disc.freedb_id, freedb_id, "different freedb id after put")
-        self.assertEqual(
-            disc.submission_url, submission_url, "different submission_url after put"
+        assert disc.id == disc_id, "different id after put"
+        assert disc.freedb_id == freedb_id, "different freedb id after put"
+        assert disc.submission_url == submission_url, (
+            "different submission_url after put"
         )
-        self.assertEqual(disc.toc_string, toc_string, "different toc_string after put")
-        self.assertEqual(disc.first_track_num, first, "different first track after put")
-        self.assertEqual(disc.last_track_num, last, "different last track after put")
-        self.assertEqual(disc.sectors, sectors, "different sector count after put")
+        assert disc.toc_string == toc_string, "different toc_string after put"
+        assert disc.first_track_num == first, "different first track after put"
+        assert disc.last_track_num == last, "different last track after put"
+        assert disc.sectors == sectors, "different sector count after put"
         new_offsets = [track.offset for track in disc.tracks]
-        self.assertEqual(new_offsets, track_offsets, "different offsets after put")
+        assert new_offsets == track_offsets, "different offsets after put"
         new_sectors = [track.sectors for track in disc.tracks]
-        self.assertEqual(new_sectors, track_sectors, "different lengths after put")
-        self.assertEqual(
-            disc.cddb_query_string,
-            cddb_query_string,
-            "different cddb_query_string after put",
+        assert new_sectors == track_sectors, "different lengths after put"
+        assert disc.cddb_query_string == cddb_query_string, (
+            "different cddb_query_string after put"
         )
 
     def test_read_features(self):
         disc = discid.read(features=["mcn", "isrc"])  # read from default drive
-        self.assertEqual(len(disc.id), 28, "Invalid Disc ID")
-        self.assertTrue(disc.submission_url, "Invalid submission url")
-        self.assertTrue(disc.toc_string, "Invalid toc string")
+        assert len(disc.id) == 28, "Invalid Disc ID"
+        assert disc.submission_url, "Invalid submission url"
+        assert disc.toc_string, "Invalid toc string"
 
         if "mcn" in discid.FEATURES:
-            self.assertTrue(disc.mcn is not None)
+            assert disc.mcn is not None
         else:
-            self.assertTrue(disc.mcn is None)
+            assert disc.mcn is None
 
         for track in disc.tracks:
             if "isrc" in discid.FEATURES:
-                self.assertTrue(track.isrc is not None)
+                assert track.isrc is not None
             else:
-                self.assertTrue(track.isrc is None)
+                assert track.isrc is None
 
     def test_read_put(self):
         # a read followed with a put, which should clear the features
@@ -378,13 +364,13 @@ class TestRealDisc(unittest.TestCase):
             test_disc.sectors,
             test_disc.offsets,
         )
-        self.assertTrue(disc.mcn is None)
+        assert disc.mcn is None
         for track in disc.tracks:
-            self.assertTrue(track.isrc is None)
+            assert track.isrc is None
 
 
 if __name__ == "__main__":
-    unittest.main()
+    pytest.main()
 
 
 # vim:set shiftwidth=4 smarttab expandtab:
