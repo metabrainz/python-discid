@@ -223,10 +223,6 @@ class TestModule(unittest.TestCase):
             self.assertEqual(disc.cddb_query_string, cddb_query_string)
 
 
-@unittest.skipUnless(
-    os.environ.get("PYTHON_DISCID_TEST_DEVICE"),
-    "tests require physical CD drive with inserted disc",
-)
 class TestDisc(unittest.TestCase):
     """Test reading the disc currently in the drive"""
 
@@ -240,6 +236,12 @@ class TestDisc(unittest.TestCase):
         features = discid.FEATURES
         self.assertTrue(features, "No feature list given")
 
+
+@unittest.skipUnless(
+    os.environ.get("PYTHON_DISCID_TEST_DEVICE"),
+    "tests require physical CD drive with inserted disc",
+)
+class TestRealDisc(unittest.TestCase):
     def test_read_simple(self):
         disc = discid.read()  # read from default drive
         self.assertEqual(len(disc.id), 28, "Invalid Disc ID")
