@@ -112,6 +112,21 @@ test_discs = [
 ]
 
 
+@pytest.fixture
+def sample_disc_data():
+    return test_discs[0]
+
+
+@pytest.fixture
+def sample_disc(sample_disc_data):
+    return discid.put(
+        sample_disc_data.first,
+        sample_disc_data.last,
+        sample_disc_data.sectors,
+        sample_disc_data.offsets,
+    )
+
+
 class TestModulePrivate:
     """Test internal utility functions.
     Not part of the actual API, but used internally to handle both bytes and str.
@@ -243,52 +258,36 @@ class TestDisc:
         features = discid.FEATURES
         assert features, "No feature list given"
 
-    def test_submission_url(self):
-        test_disc = test_discs[0]
-        disc = discid.put(
-            test_disc.first,
-            test_disc.last,
-            test_disc.sectors,
-            test_disc.offsets,
-        )
-        submission_url = disc.submission_url
+    def test_submission_url(self, sample_disc, sample_disc_data):
+        submission_url = sample_disc.submission_url
         assert submission_url.startswith(("http://", "https://"))
-        encoded_toc = test_disc.toc_string.replace(" ", "+")
-        track_count = len(test_disc.offsets)
+        encoded_toc = sample_disc_data.toc_string.replace(" ", "+")
+        track_count = len(sample_disc_data.offsets)
         expected_url = (
-            f"musicbrainz.org/cdtoc/attach?id={test_disc.id}"
+            f"musicbrainz.org/cdtoc/attach?id={sample_disc_data.id}"
             f"&tracks={track_count}&toc={encoded_toc}"
         )
         assert submission_url.split("://")[1] == expected_url
 
-    def test_submission_url_replacement(self, monkeypatch: pytest.MonkeyPatch):
-        """Test submission_url returns modern URL for older libdiscid."""
-        test_disc = test_discs[0]
-        disc = discid.put(
-            test_disc.first,
-            test_disc.last,
-            test_disc.sectors,
-            test_disc.offsets,
-        )
+    def test_submission_url_replacement(
+        self, sample_disc, monkeypatch: pytest.MonkeyPatch
+    ):
         monkeypatch.setattr(
-            disc,
+            sample_disc,
             "_get_submission_url",
             lambda: "http://mm.musicbrainz.org/bare/cdlookup.html?id=foo",
         )
-        assert disc.submission_url == "http://musicbrainz.org/cdtoc/attach?id=foo"
-
-    def test_toc_string_fallback(self, monkeypatch: pytest.MonkeyPatch):
-        """Test toc_string fallback implementation for libdiscid < 0.6.0."""
-        test_disc = test_discs[0]
-        disc = discid.put(
-            test_disc.first,
-            test_disc.last,
-            test_disc.sectors,
-            test_disc.offsets,
+        assert (
+            sample_disc.submission_url == "http://musicbrainz.org/cdtoc/attach?id=foo"
         )
-        monkeypatch.setattr(disc, "_get_toc_string", lambda: None)
-        toc_string = disc.toc_string
-        assert toc_string == test_disc.toc_string
+
+    def test_toc_string_fallback(
+        self, sample_disc, sample_disc_data, monkeypatch: pytest.MonkeyPatch
+    ):
+        """Test toc_string fallback implementation for libdiscid < 0.6.0."""
+        monkeypatch.setattr(sample_disc, "_get_toc_string", lambda: None)
+        toc_string = sample_disc.toc_string
+        assert toc_string == sample_disc_data.toc_string
 
 
 @pytest.mark.skipif(
@@ -366,15 +365,14 @@ class TestRealDisc:
             else:
                 assert track.isrc is None
 
-    def test_read_put(self):
+    def test_read_put(self, sample_disc_data):
         # a read followed with a put, which should clear the features
         disc = discid.read(features=["mcn", "isrc"])  # read from default drive
-        test_disc = test_discs[0]
         disc = discid.put(
-            test_disc.first,
-            test_disc.last,
-            test_disc.sectors,
-            test_disc.offsets,
+            sample_disc_data.first,
+            sample_disc_data.last,
+            sample_disc_data.sectors,
+            sample_disc_data.offsets,
         )
         assert disc.mcn is None
         for track in disc.tracks:
