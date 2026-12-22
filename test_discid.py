@@ -228,8 +228,6 @@ class TestModule(unittest.TestCase):
 
 
 class TestDisc(unittest.TestCase):
-    """Test reading the disc currently in the drive"""
-
     def test_default_device(self):
         # Can't be empty, in contrast to the test in TestModule
         device = discid.get_default_device()
@@ -297,6 +295,8 @@ class TestDisc(unittest.TestCase):
     "tests require physical CD drive with inserted disc",
 )
 class TestRealDisc(unittest.TestCase):
+    """Test reading the disc currently in the drive"""
+
     def test_read_simple(self):
         disc = discid.read()  # read from default drive
         self.assertEqual(len(disc.id), 28, "Invalid Disc ID")
