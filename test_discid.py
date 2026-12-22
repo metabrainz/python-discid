@@ -240,6 +240,44 @@ class TestDisc(unittest.TestCase):
         features = discid.FEATURES
         self.assertTrue(features, "No feature list given")
 
+    def test_submission_url(self):
+        test_disc = test_discs[0]
+        disc = discid.put(
+            test_disc.first,
+            test_disc.last,
+            test_disc.sectors,
+            test_disc.offsets,
+        )
+        submission_url = disc.submission_url
+        self.assertTrue(
+            submission_url.startswith("http://")
+            or submission_url.startswith("https://")
+        )
+        encoded_toc = test_disc.toc_string.replace(" ", "+")
+        track_count = len(test_disc.offsets)
+        self.assertEqual(
+            submission_url.split("://")[1],
+            f"musicbrainz.org/cdtoc/attach?id={test_disc.id}&tracks={track_count}&toc={encoded_toc}",
+        )
+
+    def test_submission_url_replacement(self):
+        """Test submission_url returns modern URL for older libdiscid."""
+        test_disc = test_discs[0]
+        disc = discid.put(
+            test_disc.first,
+            test_disc.last,
+            test_disc.sectors,
+            test_disc.offsets,
+        )
+        with patch.object(
+            disc,
+            "_get_submission_url",
+            lambda: "http://mm.musicbrainz.org/bare/cdlookup.html?id=foo",
+        ):
+            self.assertEqual(
+                disc.submission_url, "http://musicbrainz.org/cdtoc/attach?id=foo"
+            )
+
     def test_toc_string_fallback(self):
         """Test toc_string fallback implementation for libdiscid < 0.6.0."""
         test_disc = test_discs[0]

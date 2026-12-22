@@ -318,9 +318,10 @@ class Disc:
         This is a :obj:`str <python:str>` object.
         """
         url = self._get_submission_url()
-        # update submission url, which saves a couple of redirects
-        url = url.replace("//mm.", "//")
-        url = url.replace("/bare/cdlookup.html", "/cdtoc/attach")
+        # update submission url for libdiscid < 0.6.0, which saves a couple of redirects
+        if url.startswith("http://mm."):
+            url = url.replace("//mm.", "//")
+            url = url.replace("/bare/cdlookup.html", "/cdtoc/attach")
         return url
 
     @property
