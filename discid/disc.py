@@ -325,7 +325,7 @@ class Disc:
         return url
 
     @property
-    def toc_string(self) -> str | None:
+    def toc_string(self) -> str:
         """The TOC suitable as value of the ``toc`` parameter
         when accessing the MusicBrainz Web Service.
 
@@ -337,11 +337,13 @@ class Disc:
         .. seealso:: `MusicBrainz Web Service <https://musicbrainz.org/doc/Development/XML_Web_Service/Version_2#discid>`_
         """
         toc_string = self._get_toc_string()
-        if toc_string is None and self.submission_url:
+        if toc_string is None:
             # probably an old version of libdiscid (< 0.6.0)
             # gather toc string from submission_url
             match = re.search("toc=([0-9+]+)", self.submission_url)
             if match is None:
+                # This should never actually happen, as all versions of libdiscid
+                # return a submission URL matching the above regex.
                 raise ValueError("can't get toc string from submission url")
             else:
                 return match.group(1).replace("+", " ")
