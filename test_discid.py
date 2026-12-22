@@ -114,21 +114,35 @@ test_discs = [
 
 
 class TestModulePrivate:
-    # lots of encoding tests
-    # not part of the actual API, but used internally to handle both bytes and str
-    def test_encode(self):
-        assert type(discid.util._encode("test")) is bytes
-        assert discid.util._encode("test") == b"test"
-        assert discid.util._encode(b"test") == b"test"
-        with pytest.raises(TypeError):
-            discid.util._encode(42)  # type: ignore
+    """Test internal utility functions.
+    Not part of the actual API, but used internally to handle both bytes and str.
+    """
 
-    def test_decode(self):
-        assert type(discid.util._decode(b"test")) is str
-        assert discid.util._decode(b"test") == "test"
-        assert discid.util._decode("test") == "test"
+    @pytest.mark.parametrize(
+        ("input", "expected"), [("test", b"test"), (b"test", b"test"), ("", b"")]
+    )
+    def test_encode(self, input, expected):
+        encoded = discid.util._encode(input)
+        assert type(encoded) is bytes
+        assert encoded == expected
+
+    @pytest.mark.parametrize("input", [42, None, object()])
+    def test_encode_raises_type_error(self, input):
         with pytest.raises(TypeError):
-            discid.util._encode(42)  # type: ignore
+            discid.util._encode(input)
+
+    @pytest.mark.parametrize(
+        ("input", "expected"), [("test", "test"), (b"test", "test"), (b"", "")]
+    )
+    def test_decode(self, input, expected):
+        decoded = discid.util._decode(input)
+        assert type(decoded) is str
+        assert decoded == expected
+
+    @pytest.mark.parametrize("input", [42, None, object()])
+    def test_decode_raises_type_error(self, input):
+        with pytest.raises(TypeError):
+            discid.util._decode(input)
 
     def test_encoding(self):
         string = "test"
@@ -136,14 +150,19 @@ class TestModulePrivate:
         bytestring = b"test"
         assert discid.util._encode(discid.util._decode(bytestring)) == bytestring
 
-    def test_sectors_to_seconds(self):
-        assert 0 == discid.util._sectors_to_seconds(0)
-        assert 1 == discid.util._sectors_to_seconds(discid.util.SECTORS_PER_SECOND)
-        assert 1 == discid.util._sectors_to_seconds(discid.util.SECTORS_PER_SECOND / 2)
-        assert 0 == discid.util._sectors_to_seconds(
-            discid.util.SECTORS_PER_SECOND / 2 - 0.1
-        )
-        assert isinstance(discid.util._sectors_to_seconds(90.5), int)
+    @pytest.mark.parametrize(
+        ("sectors", "expected_seconds"),
+        [
+            (0, 0),
+            (discid.util.SECTORS_PER_SECOND, 1),
+            (discid.util.SECTORS_PER_SECOND / 2, 1),
+            (discid.util.SECTORS_PER_SECOND / 2 - 0.1, 0),
+        ],
+    )
+    def test_sectors_to_seconds(self, sectors, expected_seconds):
+        seconds = discid.util._sectors_to_seconds(sectors)
+        assert expected_seconds == seconds
+        assert isinstance(seconds, int)
 
 
 class TestModule:
@@ -163,61 +182,56 @@ class TestModule:
         features = discid.FEATURES_IMPLEMENTED
         assert features, "No feature list implemented"
 
-    def test_invalid_device(self):
-        device = "non_existing_device"
+    @pytest.mark.parametrize("device", ["non_existing_device", b"non_existing_device"])
+    def test_invalid_device(self, device):
         with pytest.raises(discid.DiscError):
             discid.read(device)
 
-    def test_device_encoding(self):
-        device = b"non_existing_device".decode()
-        with pytest.raises(discid.DiscError):
-            discid.read(device)
-        devicebytes = b"non_existing_device"
-        with pytest.raises(discid.DiscError):
-            discid.read(devicebytes)
-
-    def test_put_fail(self):
+    @pytest.mark.parametrize(
+        ("first", "last", "sectors", "offsets"),
+        [
+            (1, 2, 150, [150]),
+            (1, 2, 1000, [150, 500, 750]),
+            (1, 2, 150, [150, 500]),
+            (98, 100, 2000, [150, 500, 750]),
+        ],
+    )
+    def test_put_fail(self, first, last, sectors, offsets):
         # not enough offsets
         with pytest.raises(discid.TOCError):
-            discid.put(1, 2, 150, [150])
-        with pytest.raises(discid.TOCError):
-            discid.put(1, 2, 1000, [150, 500, 750])
-        with pytest.raises(discid.TOCError):
-            discid.put(1, 2, 150, [150, 500])
-        with pytest.raises(discid.TOCError):
-            discid.put(98, 100, 2000, [150, 500, 750])
+            discid.put(first, last, sectors, offsets)
 
-    def test_put_success(self):
-        for test_disc in test_discs:
-            disc = discid.put(
-                test_disc.first,
-                test_disc.last,
-                test_disc.sectors,
-                test_disc.offsets,
-            )
-            assert disc.id == test_disc.id
-            assert disc.freedb_id == test_disc.freedb
-            assert disc.first_track_num == test_disc.first
-            assert disc.last_track_num == test_disc.last
-            assert disc.pregap == test_disc.offsets[0]
-            assert disc.sectors == test_disc.sectors
-            track_offsets = [track.offset for track in disc.tracks]
-            assert track_offsets == list(test_disc.offsets)
-            assert disc.sectors == disc.tracks[-1].offset + disc.tracks[-1].sectors
-            assert disc.seconds == math.floor(disc.sectors / 75.0 + 0.5)
-            assert type(disc.seconds) is int
-            for track in disc.tracks:
-                assert track.seconds == math.floor(track.sectors / 75.0 + 0.5)
-                assert type(track.seconds) is int
-            assert disc.toc_string == test_disc.toc_string
-            cddb_query = [
-                disc.freedb_id,
-                disc.last_track_num,
-                *track_offsets,
-                disc.seconds,
-            ]
-            cddb_query_string = " ".join(map(str, cddb_query))
-            assert disc.cddb_query_string == cddb_query_string
+    @pytest.mark.parametrize("test_disc", test_discs)
+    def test_put_success(self, test_disc):
+        disc = discid.put(
+            test_disc.first,
+            test_disc.last,
+            test_disc.sectors,
+            test_disc.offsets,
+        )
+        assert disc.id == test_disc.id
+        assert disc.freedb_id == test_disc.freedb
+        assert disc.first_track_num == test_disc.first
+        assert disc.last_track_num == test_disc.last
+        assert disc.pregap == test_disc.offsets[0]
+        assert disc.sectors == test_disc.sectors
+        track_offsets = [track.offset for track in disc.tracks]
+        assert track_offsets == list(test_disc.offsets)
+        assert disc.sectors == disc.tracks[-1].offset + disc.tracks[-1].sectors
+        assert disc.seconds == math.floor(disc.sectors / 75.0 + 0.5)
+        assert type(disc.seconds) is int
+        for track in disc.tracks:
+            assert track.seconds == math.floor(track.sectors / 75.0 + 0.5)
+            assert type(track.seconds) is int
+        assert disc.toc_string == test_disc.toc_string
+        cddb_query = [
+            disc.freedb_id,
+            disc.last_track_num,
+            *track_offsets,
+            disc.seconds,
+        ]
+        cddb_query_string = " ".join(map(str, cddb_query))
+        assert disc.cddb_query_string == cddb_query_string
 
 
 class TestDisc:
