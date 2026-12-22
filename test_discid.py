@@ -9,6 +9,7 @@ import os
 import unittest
 from collections.abc import Sequence
 from dataclasses import dataclass
+from unittest.mock import patch
 
 import discid
 import discid.util
@@ -23,6 +24,11 @@ class DiscTestData:
     offsets: Sequence[int]
     id: str
     freedb: str
+
+    @property
+    def toc_string(self):
+        toc = (self.first, self.last, self.sectors, *self.offsets)
+        return " ".join(map(str, toc))
 
 
 test_discs = [
@@ -210,9 +216,7 @@ class TestModule(unittest.TestCase):
                     track.seconds, math.floor((track.sectors / 75.0) + 0.5)
                 )
                 self.assertEqual(type(track.seconds), int)
-            toc = [test_disc.first, disc.last_track_num, disc.sectors, *track_offsets]
-            toc_string = " ".join(map(str, toc))
-            self.assertEqual(disc.toc_string, toc_string)
+            self.assertEqual(disc.toc_string, test_disc.toc_string)
             cddb_query = [
                 disc.freedb_id,
                 disc.last_track_num,
@@ -235,6 +239,19 @@ class TestDisc(unittest.TestCase):
         # Can't be empty, in contrast to the test in TestModule
         features = discid.FEATURES
         self.assertTrue(features, "No feature list given")
+
+    def test_toc_string_fallback(self):
+        """Test toc_string fallback implementation for libdiscid < 0.6.0."""
+        test_disc = test_discs[0]
+        disc = discid.put(
+            test_disc.first,
+            test_disc.last,
+            test_disc.sectors,
+            test_disc.offsets,
+        )
+        with patch.object(disc, "_get_toc_string", lambda: None):
+            toc_string = disc.toc_string
+            self.assertEqual(toc_string, test_disc.toc_string)
 
 
 @unittest.skipUnless(

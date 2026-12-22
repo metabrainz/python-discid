@@ -19,7 +19,6 @@
 # https://github.com/metabrainz/python-discid/issues
 """Disc class"""
 
-import re
 from collections.abc import Iterable, Sequence
 from ctypes import c_char_p, c_int, c_uint, c_void_p
 from types import TracebackType
@@ -338,15 +337,11 @@ class Disc:
         """
         toc_string = self._get_toc_string()
         if toc_string is None:
-            # probably an old version of libdiscid (< 0.6.0)
-            # gather toc string from submission_url
-            match = re.search("toc=([0-9+]+)", self.submission_url)
-            if match is None:
-                # This should never actually happen, as all versions of libdiscid
-                # return a submission URL matching the above regex.
-                raise ValueError("can't get toc string from submission url")
-            else:
-                return match.group(1).replace("+", " ")
+            # Probably an old version of libdiscid (< 0.6.0),
+            # create TOC string from
+            offsets = (t.offset for t in self.tracks)
+            toc = (self.first_track_num, self.last_track_num, self.sectors, *offsets)
+            return " ".join(map(str, toc))
         else:
             return toc_string
 
