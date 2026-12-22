@@ -196,16 +196,23 @@ docutils==0.21.2 ; python_full_version < '3.11' \
     # via
     #   sphinx
     #   sphinx-rtd-theme
-docutils==0.23.1 ; python_full_version >= '3.11' \
-    --hash=sha256:08633ce67a7bf227823a363043f0b0e7b6d731e473276349f3a44f5cba39b0e4 \
-    --hash=sha256:8a83ac8810e41228b6f20e96a183abd2460a1757f78e2603e3d4b31fe7d29622
+docutils==0.22.4 ; python_full_version >= '3.11' and python_full_version < '3.13' \
+    --hash=sha256:4db53b1fde9abecbb74d91230d32ab626d94f6badfc575d6db9194a49df29968 \
+    --hash=sha256:d0013f540772d1420576855455d050a2180186c91c15779301ac2ccb3eeb68de
     # via
     #   sphinx
     #   sphinx-autodoc-typehints
     #   sphinx-rtd-theme
-idna==3.20 \
-    --hash=sha256:a7db850025b95ded1eae8a46181a1a6c56c92c96f0e2b005d9ff8dc0210cab44 \
-    --hash=sha256:ab7ae7122974553370f0bdb919e1a960b2cd1bc1ef0276416d896db81c14582c
+docutils==0.23.2 ; python_full_version >= '3.13' \
+    --hash=sha256:6a1fd7a2f948c0f79c004e7667a1e33a7bd201c3eacdcdede797bf5d5ac23d57 \
+    --hash=sha256:fec9e0c783ddf63dd47727924e28382f5ba2ceae089eb68f150781cd8c4a8bee
+    # via
+    #   sphinx
+    #   sphinx-autodoc-typehints
+    #   sphinx-rtd-theme
+idna==3.22 \
+    --hash=sha256:136575f565152762663bf6bd8c7f11b78fc2e31c9b7bc2305c5a7bc61b7788ed \
+    --hash=sha256:31a31af1332d71003834bba75d6ace36b5c68932a27e803d745d3fb0e78988e4
     # via requests
 imagesize==2.0.1 \
     --hash=sha256:b2ba6a4dea487a7ebcd53248d3476aca449d30db12a2dde5e0c5ca9624fd77e5 \
@@ -430,13 +437,13 @@ sphinx-autodoc-typehints==3.6.1 ; python_full_version == '3.11.*' \
     --hash=sha256:dd818ba31d4c97f219a8c0fcacef280424f84a3589cedcb73003ad99c7da41ca \
     --hash=sha256:fa0b686ae1b85965116c88260e5e4b82faec3687c2e94d6a10f9b36c3743e2fe
     # via discid (pyproject.toml:docs)
-sphinx-autodoc-typehints==3.17.7 ; python_full_version >= '3.12' \
-    --hash=sha256:7796aec473aafac09d37158586fe96092ac50c4c66b427b24b7101343ce084bd \
-    --hash=sha256:ed74adcd3f54f6c9530a7ffebe52c6c771c1371248641208b3d69fe4e88ff3bb
+sphinx-autodoc-typehints==3.17.13 ; python_full_version >= '3.12' \
+    --hash=sha256:04bb81a72817a11d58372d13dc239e60e89eb229d0a45e07d878099c4e2baa2e \
+    --hash=sha256:150bc29b112529e880c6fd1ffc73077e4fbb53901d38e63ed0f62bf4b010cdef
     # via discid (pyproject.toml:docs)
-sphinx-rtd-theme==3.1.0 \
-    --hash=sha256:1785824ae8e6632060490f67cf3a72d404a85d2d9fc26bce3619944de5682b89 \
-    --hash=sha256:b44276f2c276e909239a4f6c955aa667aaafeb78597923b1c60babc76db78e4c
+sphinx-rtd-theme==3.1.1 \
+    --hash=sha256:32a12af425b82d688459d0bec5ce5822fff7e72550afa06c53d131edfa173cbf \
+    --hash=sha256:a075b2114163d74050edb00c8b693d8ef29090ec0c3766ae729283520c4eb777
     # via discid (pyproject.toml:docs)
 sphinxcontrib-applehelp==2.0.0 \
     --hash=sha256:2f29ef331735ce958efa4734873f084941970894c6090408b079c61b2e1c06d1 \
@@ -537,7 +544,7 @@ typing-extensions==4.16.0 ; python_full_version >= '3.12' and python_full_versio
     --hash=sha256:481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8 \
     --hash=sha256:dc983d19a509c94dba722ee6abd33940f7c05a89e243c47e907eb4db6f1a43e5
     # via sphinx-autodoc-typehints
-urllib3==2.8.0 \
-    --hash=sha256:0cf3cae568d36aa9576b28dfb35f11328f1cb974ca7647d9475ebb86c75ac6e3 \
-    --hash=sha256:63bf2ead4c879426ebf22ef2a781eeb4aa3b4ae798a0435506f8687fd5bb9b63
+urllib3==2.8.1 \
+    --hash=sha256:12e17a1ecf5a4b92c85b50e43c624b039033bf0ffadb98f77cd8e53fa57b0435 \
+    --hash=sha256:e7d3300530d62cdca7358781619e2d9ec169098e948ec0a2c5bef45b652f6b95
     # via requests
