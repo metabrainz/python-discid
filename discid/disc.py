@@ -123,7 +123,7 @@ class Disc:
     _LIB.discid_get_error_msg.argtypes = (c_void_p,)
     _LIB.discid_get_error_msg.restype = c_char_p
 
-    def _get_error_msg(self):
+    def _get_error_msg(self) -> str:
         """Get the error message for the last error with the object."""
         error = _LIB.discid_get_error_msg(self._handle)
         return _decode(error)
@@ -209,7 +209,7 @@ class Disc:
     _LIB.discid_get_id.argtypes = (c_void_p,)
     _LIB.discid_get_id.restype = c_char_p
 
-    def _get_id(self):
+    def _get_id(self) -> str:
         """Gets the current MusicBrainz disc ID"""
         assert self._success
         result = _LIB.discid_get_id(self._handle)
@@ -218,7 +218,7 @@ class Disc:
     _LIB.discid_get_freedb_id.argtypes = (c_void_p,)
     _LIB.discid_get_freedb_id.restype = c_char_p
 
-    def _get_freedb_id(self):
+    def _get_freedb_id(self) -> str:
         """Gets the current FreeDB disc ID"""
         assert self._success
         result = _LIB.discid_get_freedb_id(self._handle)
@@ -227,7 +227,7 @@ class Disc:
     _LIB.discid_get_submission_url.argtypes = (c_void_p,)
     _LIB.discid_get_submission_url.restype = c_char_p
 
-    def _get_submission_url(self):
+    def _get_submission_url(self) -> str:
         """Give an URL to submit the current TOC
         as a new Disc ID to MusicBrainz.
         """
@@ -241,7 +241,7 @@ class Disc:
     except AttributeError:
         pass
 
-    def _get_toc_string(self):
+    def _get_toc_string(self) -> str | None:
         """The TOC suitable as value of the ``toc`` parameter
         when accessing the MusicBrainz Web Service.
         """
@@ -256,7 +256,7 @@ class Disc:
     _LIB.discid_get_first_track_num.argtypes = (c_void_p,)
     _LIB.discid_get_first_track_num.restype = c_int
 
-    def _get_first_track_num(self):
+    def _get_first_track_num(self) -> int:
         """Gets the first track number"""
         assert self._success
         return _LIB.discid_get_first_track_num(self._handle)
@@ -264,7 +264,7 @@ class Disc:
     _LIB.discid_get_last_track_num.argtypes = (c_void_p,)
     _LIB.discid_get_last_track_num.restype = c_int
 
-    def _get_last_track_num(self):
+    def _get_last_track_num(self) -> int:
         """Gets the last track number"""
         assert self._success
         return _LIB.discid_get_last_track_num(self._handle)
@@ -272,7 +272,7 @@ class Disc:
     _LIB.discid_get_sectors.argtypes = (c_void_p,)
     _LIB.discid_get_sectors.restype = c_int
 
-    def _get_sectors(self):
+    def _get_sectors(self) -> int:
         """Gets the total number of sectors on the disc"""
         assert self._success
         return _LIB.discid_get_sectors(self._handle)
@@ -283,7 +283,7 @@ class Disc:
     except AttributeError:
         pass
 
-    def _get_mcn(self):
+    def _get_mcn(self) -> str | None:
         """Gets the current Media Catalogue Number (MCN/UPC/EAN)"""
         assert self._success
         if "mcn" in self._requested_features:
@@ -311,7 +311,7 @@ class Disc:
         return self._get_freedb_id()
 
     @property
-    def submission_url(self) -> str | None:
+    def submission_url(self) -> str:
         """Disc ID / TOC submission URL for MusicBrainz
 
         With this URL you can submit the current TOC
@@ -319,13 +319,10 @@ class Disc:
         This is a :obj:`str <python:str>` object.
         """
         url = self._get_submission_url()
-        if url is None:
-            return None
-        else:
-            # update submission url, which saves a couple of redirects
-            url = url.replace("//mm.", "//")
-            url = url.replace("/bare/cdlookup.html", "/cdtoc/attach")
-            return url
+        # update submission url, which saves a couple of redirects
+        url = url.replace("//mm.", "//")
+        url = url.replace("/bare/cdlookup.html", "/cdtoc/attach")
+        return url
 
     @property
     def toc_string(self) -> str | None:
