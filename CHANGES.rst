@@ -1,6 +1,19 @@
 Changelog
 =========
 
+Changes in 1.5.0 (unreleased):
+------------------------------
+ * Fixed: Type-hint for return value of :attr:`Disc.submission_url` and
+   :attr:`Disc.toc_string` to always be ``str``. Both methods never return ``None``.
+ * Changed fallback implementation of :attr:`Disc.submission_url` for libdiscid < 0.6.0
+   to no longer rely on regexing the submission URL.
+ * Fixed: Skip only those tests that actually need a physical disc.
+ * Switch build system to hatchling.
+ * Changed test implementation from unitttest to pytest and extended the tests.
+ * Doc: Added note about choosing correct processor architecture on Windows/macOS.
+ * On "make clean" also clean the doc build dir.
+ * Point the Changelog URL to readthedocs instead of GitHub.
+
 Changes in 1.4.2 (2026-07-10):
 ------------------------------
  * Provide Python wheel on PyPI.
