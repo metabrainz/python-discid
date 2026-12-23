@@ -5,11 +5,9 @@ Dependencies
 ------------
 **python-discid** works with Python 3 >= 3.10.
 
-The module :mod:`discid` cannot be imported
-without `libdiscid`_ >= 0.2.2 installed.
-If you want to use it as optional dependency,
-import the module only when needed or catch the :exc:`OSError`
-when libdiscid is not found.
+The module :mod:`discid` cannot be imported without `libdiscid`_ >= 0.2.2 installed.
+If you want to use it as an optional dependency, import the module only when needed
+or catch the :exc:`OSError` when libdiscid is not found, see :ref:`missing_libdiscid`.
 
 Package Repositories (Linux)
 ----------------------------

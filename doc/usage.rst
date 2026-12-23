@@ -9,9 +9,12 @@ The basic use case is::
  import discid
 
  print(f"device: {discid.get_default_device()}")
- disc = discid.read()  # reads from default device
- print(f"id: {disc.id}")
- print(f"submission url:\n{disc.submission_url}")
+ try:
+     disc = discid.read()  # reads from default device
+     print(f"id: {disc.id}")
+     print(f"submission url:\n{disc.submission_url}")
+ except discid.DiscError as err:
+     print(f"Reading disc failed: {err}")
 
 You can also set the device explicitly::
 
@@ -55,6 +58,8 @@ An example for the TOC
  last_track = disc.tracks[disc.last_track_num - 1]
  print(f"last track length: {last_track.seconds} seconds")
 
+If invalid TOC data is provided to :func:`put` a :exc:`TOCError` will be raised.
+
 .. note:: The example disc has track 16 as a multimedia/data track.
    The sector count for the disc is the ending sector for track 15!
    Depending on how you get this number, you might need to substract
@@ -63,6 +68,24 @@ An example for the TOC
 
 .. seealso:: :musicbrainz:`Disc ID Calculation` for details
    on which numbers to choose.
+
+.. _missing_libdiscid:
+
+Handle missing libdiscid
+------------------------
+Importing the :mod:`discid` module will open libdiscid at the same time and will raise
+:exc:`OSError` when libdiscid is not found. To handle a missing libdiscid catch
+this exception on import::
+
+ try:
+     import discid
+     discid = None
+ except OSError:
+     print("libdiscid is unavailable")
+
+ if discid:
+     disc = discid.read()
+     ...
 
 .. _fetching_metadata:
 

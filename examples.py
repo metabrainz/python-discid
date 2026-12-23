@@ -2,8 +2,14 @@
 # Copyright (C) 2013  Johannes Dewender
 # This example is free. You can redistribute and/or modify it at will.
 
+import sys
+
 # this will load Libdiscid
-import discid
+try:
+    import discid
+except OSError:
+    print("libdiscid is unavailable")
+    sys.exit(1)
 
 
 def simple_example():

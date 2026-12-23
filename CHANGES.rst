@@ -11,6 +11,7 @@ Changes in 1.5.0 (unreleased):
  * Switch build system to hatchling.
  * Changed test implementation from unitttest to pytest and extended the tests.
  * Doc: Added note about choosing correct processor architecture on Windows/macOS.
+ * Doc: Describe error handling and handling of missing libdiscid in :doc:`usage`.
  * On "make clean" also clean the doc build dir.
  * Point the Changelog URL to readthedocs instead of GitHub.
 
