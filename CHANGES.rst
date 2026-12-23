@@ -4,7 +4,8 @@ Changelog
 Changes in 1.5.0 (unreleased):
 ------------------------------
  * Fixed: Type-hint for return value of :attr:`Disc.submission_url` and
-   :attr:`Disc.toc_string` to always be ``str``. Both methods never return ``None``.
+   :attr:`Disc.toc_string` to always be :obj:`str <python:str>`. Both methods never
+   return :obj:`None <python:None>`.
  * Changed fallback implementation of :attr:`Disc.submission_url` for libdiscid < 0.6.0
    to no longer rely on regexing the submission URL.
  * Fixed: Skip only those tests that actually need a physical disc.
@@ -18,18 +19,19 @@ Changes in 1.5.0 (unreleased):
 Changes in 1.4.2 (2026-07-10):
 ------------------------------
  * Provide Python wheel on PyPI.
- * Removed remaining Python 2 specific code from ``util.py``.
+ * Removed remaining Python 2 specific code from :file:`util.py`.
 
 Changes in 1.4.1 (2026-06-24):
 ------------------------------
- * Mark package as typed by adding a ``py.typed`` marker file.
+ * Mark package as typed by adding a :file:`py.typed` marker file.
 
 Changes in 1.4.0 (2026-03-30):
 ------------------------------
  * Added type hints to the public API for better IDE support and type checking.
  * Added :attr:`Disc.pregap` property.
  * Fixed: mutable default arguments in function signatures.
- * Accept any ``Sequence[int]`` for ``offsets`` in :func:`put`.
+ * Accept any :obj:`Sequence[int] <python:collections.abc.Sequence>` for ``offsets``
+   in :func:`put`.
  * Removed Python 2 specific code and comments.
  * Improved code consistency with ruff formatting and linting.
  * Minimum supported Python version is now 3.10 (previously 3.9).
@@ -38,11 +40,11 @@ Changes in 1.4.0 (2026-03-30):
 
 Changes in 1.3.0 (2025-07-26):
 ------------------------------
- * Modernized, PEP 518 compatible, build system using ``pyproject.toml``.
+ * Modernized, PEP 518 compatible, build system using :file:`pyproject.toml`.
  * Minimum supported Python version is now 3.9.
  * :issue:`51` tests requiring a physical disc are not run by default anymore.
-   Set the environment variable ``PYTHON_DISCID_TEST_DEVICE`` to enable them
-   or run ``make disccheck``.
+   Set the environment variable :envvar:`PYTHON_DISCID_TEST_DEVICE` to enable them
+   or run :command:`make disccheck`.
  * Fixed :func:`put` to work with first track number greater than 1.
  * Add :attr:`Disc.cddb_query_string` property.
 
@@ -68,7 +70,7 @@ Changes in 1.0.3 (2013-10-06):
 Changes in 1.0.2 (2013-06-27):
 ------------------------------
  * revert code to version 1.0.0 (see :issue:`35`)
- * fix: :issue:`35` deprecation warning for DEFAULT_DEVICE shows always
+ * fix: :issue:`35` deprecation warning for :data:`DEFAULT_DEVICE` shows always
  * renamed a api documentation page, a redirect was created
 
 Changes in 1.0.1 (2013-06-26):

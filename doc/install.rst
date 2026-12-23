@@ -66,8 +66,8 @@ You can test your setup (including `libdiscid`_) with `pytest`_::
 
 Some additional tests can be run that require the presence of a CD drive with an
 inserted audio CD. The exact audio CD does not matter, any valid audio CD should work.
-To run those tests set the environment variable ``PYTHON_DISCID_TEST_DEVICE`` to a
-non-empty value and run pytest::
+To run those tests set the environment variable :envvar:`PYTHON_DISCID_TEST_DEVICE` to
+a non-empty value and run pytest::
 
  PYTHON_DISCID_TEST_DEVICE=1 pytest
 
