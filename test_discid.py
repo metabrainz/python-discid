@@ -339,14 +339,18 @@ class TestRealDisc:
         assert len(disc.freedb_id) == 8, "Invalid FreeDB Disc ID"
         assert disc.submission_url, "Invalid submission url"
         assert disc.toc_string, "Invalid toc string"
-        assert disc.last_track_num == len(disc.tracks), "Wrong amount of tracks"
+        assert disc.first_track_num >= 1
+        assert disc.last_track_num <= 99
+        assert disc.last_track_num - disc.first_track_num + 1 == len(disc.tracks), (
+            "Wrong amount of tracks"
+        )
         assert disc.sectors == disc.tracks[-1].offset + disc.tracks[-1].sectors
         assert disc.pregap == disc.tracks[0].offset
 
-        for track in disc.tracks:
+        for i, track in enumerate(disc.tracks):
             assert track.offset <= disc.sectors, "Invalid offset"
-            if track.number > 1:
-                previous_offset = disc.tracks[track.number - 2].offset
+            if i > 0:
+                previous_offset = disc.tracks[i - 1].offset
                 assert track.offset >= previous_offset, "Invalid offset series"
 
         # additional features should be unset, not empty
