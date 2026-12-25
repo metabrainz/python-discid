@@ -22,9 +22,6 @@ These packages are known:
    `python3-discid <https://packages.fedoraproject.org/pkgs/python3-discid/python3-discid/>`__
  * openSUSE:
    `python-discid <https://software.opensuse.org/package/python-discid>`__
- * Ubuntu:
-   PPA (`musicbrainz-stable <https://launchpad.net/~musicbrainz-developers/+archive/stable>`__
-   and `musicbrainz-daily <https://launchpad.net/~musicbrainz-developers/+archive/daily>`__)
 
 Your package manager will also handle the *libdiscid* dependency automatically.
 
