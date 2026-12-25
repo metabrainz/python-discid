@@ -55,7 +55,7 @@ An example for the TOC
  offsets = [150, 17510, ..., 235590]
  disc = discid.put(first, last, sectors, offsets)
  print(f"id: {disc.id}")
- last_track = disc.tracks[disc.last_track_num - 1]
+ last_track = disc.tracks[-1]
  print(f"last track length: {last_track.seconds} seconds")
 
 If invalid TOC data is provided to :func:`put` a :exc:`TOCError` will be raised.
@@ -79,8 +79,8 @@ this exception on import::
 
  try:
      import discid
-     discid = None
  except OSError:
+     discid = None
      print("libdiscid is unavailable")
 
  if discid:
