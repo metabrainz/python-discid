@@ -1,6 +1,5 @@
 [project]
 name = "discid"
-version = "1.4.2"
 description = "Python binding of Libdiscid"
 readme = "README.rst"
 requires-python = ">=3.10"
@@ -10,6 +9,7 @@ authors = [
   { name = "Johannes Dewender", email = "brainz@JonnyJD.net" },
   { name = "Philipp Wolfer", email = "ph.wolfer@gmail.com" },
 ]
+dynamic = ["version"]
 classifiers = [
   "Development Status :: 5 - Production/Stable",
   "Intended Audience :: Developers",
@@ -56,6 +56,9 @@ include = [
   "examples.py",
   "test_discid.py",
 ]
+
+[tool.hatch.version]
+path = "discid/__init__.py"
 
 [tool.ruff]
 src = ["discid"]
