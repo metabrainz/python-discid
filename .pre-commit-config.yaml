@@ -19,11 +19,12 @@ repos:
     rev: v1.5.0
     hooks:
       - id: ty
+        args: [--group=test]
   - repo: local
     hooks:
       - id: pytest
         name: Run pytest
-        entry: uv run --frozen pytest --exitfirst
+        entry: uv run --group test pytest --exitfirst
         language: python
         types: [python]
         stages: [pre-push]
