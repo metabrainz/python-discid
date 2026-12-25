@@ -20,7 +20,7 @@ You can also set the device explicitly::
 
  device = discid.get_default_device()
  disc = discid.read(device)
- id = disc.id
+ print(f"Disc ID: {disc.id}")
 
 You can use other devices of course: see :func:`read`.
 
@@ -29,7 +29,7 @@ When anything goes wrong reading from the device, :exc:`DiscError` is raised.
 Advanced
 --------
 :mod:`discid` can do more than just provide the MusicBrainz Disc ID.
-You can get details about the tracks an fetch additional features
+You can get details about the tracks and fetch additional features
 like the ISRCs and the MCN, which is basically the EAN/UPC of the disc::
 
  disc = discid.read(features=["mcn", "isrc"])
@@ -62,7 +62,7 @@ If invalid TOC data is provided to :func:`put` a :exc:`TOCError` will be raised.
 
 .. note:: The example disc has track 16 as a multimedia/data track.
    The sector count for the disc is the ending sector for track 15!
-   Depending on how you get this number, you might need to substract
+   Depending on how you get this number, you might need to subtract
    11400 (2:32 minutes) from your sector count.
    Make sure the last track length is correct!
 
