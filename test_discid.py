@@ -233,11 +233,13 @@ class TestModule:
         assert track_offsets == list(test_disc.offsets)
         assert disc.sectors == disc.tracks[-1].offset + disc.tracks[-1].sectors
         assert disc.seconds == math.floor(disc.sectors / 75.0 + 0.5)
+        assert disc.mcn is None
         assert type(disc.seconds) is int
         assert len(disc.tracks) == len(test_disc.offsets)
         for track in disc.tracks:
             assert track.seconds == math.floor(track.sectors / 75.0 + 0.5)
             assert type(track.seconds) is int
+            assert track.isrc is None
         assert disc.toc_string == test_disc.toc_string
         cddb_query = [
             disc.freedb_id,
@@ -247,6 +249,14 @@ class TestModule:
         ]
         cddb_query_string = " ".join(map(str, cddb_query))
         assert disc.cddb_query_string == cddb_query_string
+
+    def test_isrc_mcn_none(self, sample_disc):
+        """Tests that MCN and ISRCs are returned as None if not present."""
+        # Simulate a read with features "mcn" and "isrc"
+        sample_disc._requested_features = ["mcn", "isrc"]
+        assert sample_disc.mcn is None
+        for track in sample_disc.tracks:
+            assert track.isrc is None
 
     def test_read_fail(self, monkeypatch):
         err_msg = "some error"
@@ -381,13 +391,15 @@ class TestRealDisc:
         assert disc.toc_string, "Invalid toc string"
 
         if "mcn" in discid.FEATURES:
-            assert disc.mcn is not None
+            # mcn is None or a non-empty string, depending on the disc.
+            assert disc.mcn is None or len(disc.mcn) > 0
         else:
             assert disc.mcn is None
 
         for track in disc.tracks:
             if "isrc" in discid.FEATURES:
-                assert track.isrc is not None
+                # isrc is None or a non-empty string, depending on the disc.
+                assert track.isrc is None or len(track.isrc) > 0
             else:
                 assert track.isrc is None
 

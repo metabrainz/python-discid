@@ -8,6 +8,8 @@ Changes in 1.5.0 (unreleased):
  * Fixed: Type-hint for return value of :attr:`Disc.submission_url` and
    :attr:`Disc.toc_string` to always be :obj:`str <python:str>`. Both methods never
    return :obj:`None <python:None>`.
+ * Fixed: :attr:`Disc.mcn` and :attr:`Track.isrc` consistently return
+   :obj:`None <python:None>` if no MCN/ISRC is available, never an empty string.
  * Changed fallback implementation of :attr:`Disc.submission_url` for libdiscid < 0.6.0
    to no longer rely on regexing the submission URL.
  * Fixed: Skip only those tests that actually need a physical disc.

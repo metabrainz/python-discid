@@ -73,6 +73,8 @@ class Track:
             except AttributeError:
                 return None
             else:
+                if not result:
+                    return None
                 return _decode(result)
         else:
             return None
