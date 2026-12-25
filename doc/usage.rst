@@ -41,10 +41,10 @@ Without Disc Access
 -------------------
 When you just want to generate disc IDs and you have the necessary data
 laying around, you can use :func:`put`.
-You will need the numbers of the first track (should be 1),
-the number of the last audio track (cut off trailing data tracks),
-the total number of sectors for these tracks
-and the offset for every one of the tracks up to the last audio track.
+You will need the numbers of the first track (normally 1, rarely some discs explicitly
+start with a higher track number), the number of the last audio track (cut off trailing
+data tracks), the total number of sectors for these tracks and the offset for every one
+of the tracks up to the last audio track.
 
 An example for the TOC
 `TqvKjMu7dMliSfmVEBtrL7sBSno- <https://musicbrainz.org/cdtoc/TqvKjMu7dMliSfmVEBtrL7sBSno->`__::
