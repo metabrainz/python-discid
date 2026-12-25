@@ -3,6 +3,8 @@ Changelog
 
 Changes in 1.5.0 (unreleased):
 ------------------------------
+ * Fixed: If :func:`read` was called with ``features`` being a generator an empty
+   feature list got passed to libdiscid.
  * Fixed: Type-hint for return value of :attr:`Disc.submission_url` and
    :attr:`Disc.toc_string` to always be :obj:`str <python:str>`. Both methods never
    return :obj:`None <python:None>`.

@@ -8,6 +8,7 @@ import math
 import os
 from collections.abc import Sequence
 from dataclasses import dataclass
+from unittest.mock import Mock
 
 import discid
 import discid.util
@@ -246,6 +247,30 @@ class TestModule:
         ]
         cddb_query_string = " ".join(map(str, cddb_query))
         assert disc.cddb_query_string == cddb_query_string
+
+    def test_read_fail(self, monkeypatch):
+        err_msg = "some error"
+        mock_read = Mock()
+        mock_read.return_value = False
+        monkeypatch.setattr(discid.disc._LIB, "discid_read_sparse", mock_read)
+        monkeypatch.setattr(discid.disc._LIB, "discid_get_error_msg", lambda _: err_msg)
+        with pytest.raises(discid.DiscError, match=err_msg):
+            discid.read()
+        mock_read.assert_called_once()
+
+    def test_read_features_iterable(self, monkeypatch):
+        """Test read passing all the features when called with a generator."""
+        device = "/dev/cdrom"
+        features = (f for f in discid.FEATURES_IMPLEMENTED)
+        mock_read = Mock()
+        mock_read.return_value = True
+        monkeypatch.setattr(discid.disc._LIB, "discid_read_sparse", mock_read)
+        disc = discid.read(device=device, features=features)
+        mock_read.assert_called_once_with(
+            disc._handle,
+            device.encode(),
+            sum(i for i in discid.disc._FEATURE_MAPPING.values()),
+        )
 
 
 class TestDisc:

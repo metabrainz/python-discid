@@ -141,12 +141,11 @@ class Disc:
         if "read" not in FEATURES:
             raise NotImplementedError("discid_read not implemented on platform")
 
-        if features is None:
-            features = []
+        features = set(features or [])
 
         # only use features implemented on this platform and in this module
         self._requested_features = list(
-            set(features) & set(FEATURES) & set(FEATURES_IMPLEMENTED)
+            features & set(FEATURES) & set(FEATURES_IMPLEMENTED)
         )
 
         # create the bitmask for libdiscid
