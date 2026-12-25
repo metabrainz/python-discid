@@ -1,7 +1,7 @@
 Changelog
 =========
 
-Changes in 1.5.0 (unreleased):
+Changes in 1.5.0 (2026-12-25):
 ------------------------------
  * Fixed: If :func:`read` was called with ``features`` being a generator an empty
    feature list got passed to libdiscid.
