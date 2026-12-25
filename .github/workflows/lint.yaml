@@ -4,6 +4,7 @@ on:
     paths: &path-list
     - '.github/workflows/lint.yaml'
     - '**/*.py'
+    - 'pyproject.toml'
   pull_request:
     paths: *path-list
 
