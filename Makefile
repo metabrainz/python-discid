@@ -1,6 +1,6 @@
 version := 1.4.2
 
-build:
+build: version
 	uv build .
 
 upload: build
