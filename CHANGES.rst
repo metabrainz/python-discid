@@ -17,7 +17,8 @@ Changes in 1.5.0 (unreleased):
  * Changed test implementation from unittest to pytest and extended the tests.
  * Doc: Added note about choosing correct processor architecture on Windows/macOS.
  * Doc: Describe error handling and handling of missing libdiscid in :doc:`usage`.
- * On "make clean" also clean the doc build dir.
+ * On "make clean" also clean the doc build dir and generated sdist and whl files.
+ * Update Makefile to use uv for the "build" and "upload" targets.
  * Point the Changelog URL to readthedocs instead of GitHub.
 
 Changes in 1.4.2 (2026-07-10):

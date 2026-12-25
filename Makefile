@@ -1,10 +1,10 @@
 version := 1.4.2
 
 build:
-	python -m build .
+	uv build .
 
 upload: build
-	twine3 upload -s dist/discid-$(version).tar.gz
+	uv publish dist/discid-$(version).tar.gz dist/discid-$(version)-*.whl
 
 check:
 	pytest --verbose
@@ -24,5 +24,7 @@ version:
 clean:
 	rm -f *.pyc discid/*.pyc
 	rm -rf __pycache__ discid/__pycache__ doc/_build
+	rm -f dist/discid-*.tar.gz
+	rm -f dist/discid-*.whl
 
-.PHONY: doc build
+.PHONY: doc build upload check disccheck version clean
